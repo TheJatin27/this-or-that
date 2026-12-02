@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This or That?</title>
+<style>
+:root{--ink:#352332;--muted:#806b7a;--rose:#e86d91;--plum:#613c59}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Georgia,serif;color:var(--ink);background:radial-gradient(circle at 15% 15%,#ffe3e9,transparent 32%),radial-gradient(circle at 90% 80%,#eadcf1,transparent 34%),linear-gradient(135deg,#fff8f7,#fcecf0);display:flex;justify-content:center;padding:22px}
+.shell{width:min(760px,100%);margin:auto;background:#ffffffdf;border:1px solid white;box-shadow:0 24px 80px #70435b20;border-radius:28px;padding:clamp(20px,5vw,44px)}
+h1{font-size:clamp(3.6rem,13vw,7rem);line-height:.86;letter-spacing:-.075em;text-align:center;margin:0 0 12px;color:var(--plum)}h1 span{color:var(--rose)}
+.sub{text-align:center;color:var(--muted);font: .92rem system-ui;margin:0 0 24px}
+.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+button{cursor:pointer;border:0;font:600 .9rem system-ui}.tab,.btn{border-radius:99px;padding:11px 17px;background:#f8e9ee;color:var(--plum)}.tab.active,.btn{background:var(--plum);color:white}
+.panel{display:none}.panel.active{display:block}
+label{display:block;font:600 .8rem system-ui;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=password],textarea{width:100%;border:1px solid #ecd8e0;background:#fffdfd;border-radius:12px;padding:12px;font: .95rem system-ui;color:var(--ink);outline:none}
+textarea{resize:vertical;min-height:64px}
+.field{margin:13px 0}.qcard{border:1px solid #f0dfe5;border-radius:17px;padding:15px;margin:13px 0;background:#fffdfd}.qhead{font:700 .85rem system-ui;color:var(--plum);margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;margin:22px auto 0;padding:13px 22px;box-shadow:0 8px 20px #613c5930}.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{text-align:center;font:.78rem/1.5 system-ui;color:var(--muted);margin-top:14px}
+.progress{height:5px;background:#f4e3e9;border-radius:9px;overflow:hidden;margin:0 0 22px}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),#b77bb2);transition:width .3s}
+.counter{text-align:center;font:600 .76rem system-ui;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.question{font-size:clamp(1.7rem,5vw,2.6rem);text-align:center;line-height:1.15;margin:20px 0 25px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:13px}.option input{position:absolute;opacity:0}.option span{display:flex;min-height:90px;align-items:center;justify-content:center;text-align:center;padding:16px;border:1.5px solid #edd8e0;border-radius:17px;background:white;cursor:pointer;font:600 1rem/1.35 system-ui;transition:.2s}.option input:checked+span{border-color:var(--rose);background:#fff0f4;color:#9d4263;box-shadow:0 0 0 3px #e86d9118}
+.heart{position:relative;width:106px;height:94px;display:block;margin:25px auto 0;background:transparent;color:white;font-size:0}.heart:before{content:"";position:absolute;inset:15px 17px 8px;background:linear-gradient(145deg,#f28ba8,#d64f7a);transform:rotate(-45deg);border-radius:10px}.heart:after{content:"";position:absolute;width:52px;height:52px;left:26px;top:4px;background:linear-gradient(145deg,#f28ba8,#d64f7a);border-radius:50%;box-shadow:30px 0 0 #df6388}.heart span{position:relative;z-index:1;font:700 .75rem system-ui;text-shadow:0 1px 3px #9b3157}.heart:disabled{opacity:.4;cursor:not-allowed}
+.roll{min-height:210px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}.rolltext{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.2;color:var(--plum);animation:rise .8s both}.mark{font-size:2rem;color:var(--rose);margin-bottom:12px;animation:pulse 1.2s infinite}
+@keyframes rise{from{opacity:0;transform:translateY(25px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}@keyframes pulse{50%{transform:scale(1.15)}}
+.hidden{display:none!important}.sharebox{background:#fff0f4;border-radius:14px;padding:14px;overflow-wrap:anywhere;font: .85rem system-ui}.response{background:#fff;border:1px solid #f0dfe5;border-radius:14px;padding:14px;margin:12px 0;font: .88rem/1.5 system-ui}.response h3{margin:0 0 8px;color:var(--plum);font-size:1rem}.response p{margin:5px 0}.status{font:.85rem system-ui;text-align:center;color:var(--muted);margin:12px 0}
+@media(max-width:540px){body{padding:10px}.shell{padding:23px 16px}.two,.options{grid-template-columns:1fr}.option span{min-height:66px}}
+</style></head>
+<body><main class="shell">
+<h1>This or<br><span>That?</span></h1><p class="sub">A little game of choices, made by you.</p>
+<nav class="tabs" id="tabs"><button class="tab active" data-tab="editor">Create quiz</button><button class="tab" data-tab="play">Play / share</button><button class="tab" data-tab="dashboard">Your responses</button></nav>
+<section class="panel active" id="editor">
+<div class="field"><label>Opening line (optional)</label><input id="intro" type="text" placeholder="A little game… ten choices…"></div>
+<div id="questions"></div>
+<div class="field"><label>Create a private owner passcode (keep it secret)</label><input id="ownerKey" type="password" placeholder="At least 8 characters"></div>
+<button class="btn" id="publish">Publish quiz &amp; create share link</button><div id="publishStatus" class="status"></div>
+</section>
+<section class="panel" id="play">
+<div id="shareArea" class="hidden"><p class="note">Your shareable quiz link:</p><div class="sharebox" id="shareLink"></div><button class="btn" id="copyLink">Copy share link</button><p class="note">Only send this link to the person answering. Keep your owner passcode private.</p></div>
+<div id="quizArea" class="hidden">
+<div id="quizIntro" class="note"></div><div class="progress"><div id="bar"></div></div><div class="counter" id="counter"></div>
+<div id="questionView"><div class="question" id="questionText"></div><div class="options" id="optionView"></div><button class="heart" id="submit" disabled><span>SUBMIT</span></button></div>
+<div id="interstitial" class="roll hidden"><div class="mark">♥</div><div class="rolltext" id="rollText"></div><button class="btn" id="next">Next question</button></div>
+<div id="complete" class="roll hidden"><div class="mark">♥</div><div class="rolltext">Your answers have been sent.</div><p class="note">Thank you for playing.</p></div>
+</div><div id="noQuiz" class="status">Create and publish a quiz first, or open a shared quiz link.</div>
+</section>
+<section class="panel" id="dashboard">
+<div class="field"><label>Your quiz ID</label><input id="dashId" type="text" placeholder="Paste your quiz ID"></div>
+<div class="field"><label>Your private owner passcode</label><input id="dashKey" type="password" placeholder="Your secret passcode"></div>
+<button class="btn" id="loadResponses">View responses</button><div id="dashStatus" class="status"></div><div id="responses"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), qs=$('questions');
+for(let i=0;i<10;i++){let d=document.createElement('div');d.className='qcard';d.innerHTML=`<div class="qhead">QUESTION ${String(i+1).padStart(2,'0')}</div><div class="field"><label>Question</label><input data-k="q" type="text" placeholder="Write question ${i+1}"></div><div class="two"><div class="field"><label>Option A</label><input data-k="a" type="text" placeholder="First choice"></div><div class="field"><label>Option B</label><input data-k="b" type="text" placeholder="Second choice"></div></div><div class="field"><label>Your transition text after this answer</label><textarea data-k="msg" placeholder="Write the pretty message that appears after submission…"></textarea></div>`;qs.appendChild(d)}
+let quiz=null,quizId='',ownerKey='',idx=0,answers=[],apiBusy=false;
+function tab(n){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===n));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===n))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+// Paste your deployed Google Apps Script Web App URL here (must end in /exec).
+const GAS_WEB_APP_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+const pendingRequests = new Map();
+window.addEventListener('message', event => {
+  for (const [requestId, pending] of pendingRequests) {
+    if (event.source !== pending.iframe.contentWindow) continue;
+    const message = event.data;
+    if (!message || message.channel !== 'THIS_OR_THAT_API' || message.requestId !== requestId) continue;
+    clearTimeout(pending.timeout);
+    pendingRequests.delete(requestId);
+    pending.form.remove();
+    pending.iframe.remove();
+    if (message.ok) pending.resolve(message.result);
+    else pending.reject(new Error(message.error || 'The server request failed.'));
+    break;
+  }
+});
+
+function callServer(fn, ...args) {
+  return new Promise((resolve, reject) => {
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('PASTE_YOUR_')) {
+      reject(new Error('Add your deployed Google Apps Script Web App URL to GAS_WEB_APP_URL in Index.html.'));
+      return;
+    }
+    const requestId = (crypto.randomUUID && crypto.randomUUID()) ||
+      ('req_' + Date.now() + '_' + Math.random().toString(36).slice(2));
+    const iframe = document.createElement('iframe');
+    iframe.name = 'tot_api_' + requestId;
+    iframe.style.display = 'none';
+    iframe.setAttribute('aria-hidden', 'true');
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = GAS_WEB_APP_URL;
+    form.target = iframe.name;
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify({ channel: 'THIS_OR_THAT_API', requestId, fn, args });
+    form.appendChild(input);
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+
+    const timeout = setTimeout(() => {
+      pendingRequests.delete(requestId);
+      form.remove();
+      iframe.remove();
+      reject(new Error('The server did not respond. Check the Apps Script deployment URL and permissions.'));
+    }, 30000);
+
+    pendingRequests.set(requestId, { resolve, reject, iframe, form, timeout });
+    form.submit();
+  });
+}
+function readQuiz(){return [...qs.children].map(c=>{let v=k=>c.querySelector(`[data-k="${k}"]`).value.trim();return{q:v('q'),a:v('a'),b:v('b'),msg:v('msg')}})}
+$('publish').onclick=async()=>{let data=readQuiz(),key=$('ownerKey').value.trim();if(data.some(x=>!x.q||!x.a||!x.b)){alert('Please fill in all 10 questions and both options.');return}if(key.length<8){alert('Please choose a private passcode of at least 8 characters.');return}
+$('publish').disabled=true;$('publishStatus').textContent='Publishing…';try{quizId=crypto.randomUUID();ownerKey=key;let result=await callServer('publishQuiz',{id:quizId,key,quiz:{intro:$('intro').value.trim(),questions:data}});if(!result.ok)throw Error(result.error||'Could not publish');localStorage.setItem('tot_owner_'+quizId,key);localStorage.setItem('tot_last_id',quizId);$('dashId').value=quizId;$('dashKey').value=key;let url=location.origin+location.pathname+'?quiz='+encodeURIComponent(quizId);$('shareLink').textContent=url;$('shareArea').classList.remove('hidden');$('noQuiz').classList.add('hidden');$('publishStatus').textContent='Published! Your private response dashboard is ready.';tab('play')}catch(e){$('publishStatus').textContent=e.message}finally{$('publish').disabled=false}};
+$('copyLink').onclick=()=>navigator.clipboard.writeText($('shareLink').textContent).then(()=>$('copyLink').textContent='Copied!');
+async function loadPublicQuiz(id){$('noQuiz').textContent='Loading quiz…';try{let r=await callServer('getQuiz',id);if(!r.ok)throw Error(r.error||'Quiz not found');quiz=r.quiz;quizId=id;$('shareArea').classList.add('hidden');$('noQuiz').classList.add('hidden');$('quizArea').classList.remove('hidden');$('quizIntro').textContent=quiz.intro||'';idx=0;answers=[];showQ()}catch(e){$('noQuiz').textContent=e.message}}
+function showQ(){$('questionView').classList.remove('hidden');$('interstitial').classList.add('hidden');$('complete').classList.add('hidden');$('counter').textContent=`Question ${idx+1} of 10`;$('bar').style.width=`${idx*10}%`;$('questionText').textContent=quiz.questions[idx].q;$('optionView').innerHTML='';['a','b'].forEach(k=>{let l=document.createElement('label');l.className='option';let i=document.createElement('input');i.type='radio';i.name='answer';i.value=k;let s=document.createElement('span');s.textContent=quiz.questions[idx][k];i.onchange=()=>$('submit').disabled=false;l.append(i,s);$('optionView').append(l)});$('submit').disabled=true}
+$('submit').onclick=()=>{let sel=document.querySelector('input[name=answer]:checked');if(!sel)return;answers.push({question:quiz.questions[idx].q,answer:quiz.questions[idx][sel.value]});$('questionView').classList.add('hidden');$('interstitial').classList.remove('hidden');$('rollText').textContent=quiz.questions[idx].msg||'A lovely choice.';$('rollText').style.animation='none';void $('rollText').offsetWidth;$('rollText').style.animation='';$('bar').style.width=`${(idx+1)*10}%`;$('next').textContent=idx===9?'Submit my answers':'Next question'};
+$('next').onclick=async()=>{idx++;if(idx<10){showQ();return}$('interstitial').classList.add('hidden');$('counter').textContent='Sending answers…';$('bar').style.width='100%';try{let respondentId=sessionStorage.getItem('tot_r_'+quizId);if(!respondentId){respondentId=crypto.randomUUID();sessionStorage.setItem('tot_r_'+quizId,respondentId)}let r=await callServer('submitAnswers',{quizId,respondentId,answers});if(!r.ok)throw Error(r.error||'Could not submit');$('complete').classList.remove('hidden');$('counter').textContent='Complete'}catch(e){$('counter').textContent=e.message;idx=9;$('interstitial').classList.remove('hidden');$('next').textContent='Retry submission'}};
+$('loadResponses').onclick=async()=>{let id=$('dashId').value.trim(),key=$('dashKey').value;$('responses').innerHTML='';$('dashStatus').textContent='Loading…';try{let r=await callServer('getResponses',id,key);if(!r.ok)throw Error(r.error||'Could not load responses');$('dashStatus').textContent=`${r.responses.length} response(s) received`;r.responses.forEach((resp,n)=>{let d=document.createElement('div');d.className='response';let h=document.createElement('h3');h.textContent=`Response ${n+1} · ${new Date(resp.timestamp).toLocaleString()}`;d.append(h);resp.answers.forEach((a,i)=>{let p=document.createElement('p');p.textContent=`${i+1}. ${a.question} — ${a.answer}`;d.append(p)});$('responses').append(d)})}catch(e){$('dashStatus').textContent=e.message}};
+const params=new URLSearchParams(location.search);if(params.get('quiz')){tab('play');loadPublicQuiz(params.get('quiz'))}else{let last=localStorage.getItem('tot_last_id');if(last){$('dashId').value=last;$('dashKey').value=localStorage.getItem('tot_owner_'+last)||''}}
+</script></body></html>
